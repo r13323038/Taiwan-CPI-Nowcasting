@@ -67,7 +67,4 @@ pytest -v
 ---
 
 ## 4. 作者
-
-**Yushun Lin（林于順）**  
-經濟學碩士生  
 GitHub：[https://github.com/r13323038](https://github.com/r13323038)
