@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
+import matplotlib
+matplotlib.use("Agg")  # Render files without a GUI.
 import pandas as pd
 
 from cpi_nowcasting.evaluation import compute_rmse
@@ -15,7 +17,10 @@ from cpi_nowcasting.visualization import (
     plot_information_availability,
     plot_model_comparison,
 )
-from scripts.evaluate_models import evaluate_predictions
+if __package__:
+    from .evaluate_models import evaluate_predictions
+else:
+    from evaluate_models import evaluate_predictions
 
 
 def generate_all_figures(

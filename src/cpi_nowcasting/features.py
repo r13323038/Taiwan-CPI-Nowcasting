@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 def calculate_yoy_scenarios(
     daily_df: pd.DataFrame,
     n_days_list: Iterable[Optional[int]],
-    mode: str = "working",
+    mode: str = "calendar",
 ) -> Dict[str, pd.DataFrame]:
     """Aggregate daily prices into partial-month averages and compute YoY changes.
 

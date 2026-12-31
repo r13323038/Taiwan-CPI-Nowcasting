@@ -45,3 +45,22 @@ def test_working_vs_calendar_mode_difference() -> None:
     assert np.isclose(cal.loc["2024-02-01", "wheat"], 0.0, atol=1e-10)
     # Working first 5 valid obs (Feb 3-7) includes Feb 6 (200.0) -> mean=120 -> +20% YoY
     assert np.isclose(wrk.loc["2024-02-01", "wheat"], 20.0, atol=1e-10)
+
+
+def test_reference_panel_uses_calendar_days_and_partial_final_month() -> None:
+    from pathlib import Path
+
+    from cpi_nowcasting.config import load_yaml_config
+
+    configs = Path(__file__).resolve().parents[1] / "configs"
+    sample = load_yaml_config(configs / "baseline.yaml")["sample"]
+    cutoffs = load_yaml_config(configs / "scenarios.yaml")["information_cutoffs"]
+    assert cutoffs["default_mode"] == "calendar"
+    assert sample["futures_start"] == "1991-01-02"
+    assert sample["futures_end"] == "2025-08-01"
+    idx = pd.date_range("2024-08-01", sample["futures_end"], freq="D")
+    panel = pd.DataFrame({"wheat": 100.0}, index=idx)
+    panel.iloc[-1, 0] = 110.0
+    signals = calculate_yoy_scenarios(panel, [5, None])
+    for values in signals.values():
+        assert np.isclose(values.loc["2025-08-01", "wheat"], 10.0)

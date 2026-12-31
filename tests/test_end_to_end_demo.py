@@ -14,7 +14,7 @@ from cpi_nowcasting.preprocessing import (
     combine_daily_panel,
     convert_usd_to_twd,
 )
-from data.sample.generate_synthetic_data import generate_synthetic_dataset
+from cpi_nowcasting.synthetic import generate_synthetic_dataset
 
 
 def test_end_to_end_synthetic_demo(tmp_path: Path) -> None:

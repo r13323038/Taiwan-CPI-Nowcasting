@@ -6,20 +6,22 @@ Let $P_t$ denote Taiwan's headline CPI index in month $t$ and $P_{k,t}$ denote t
 
 $$\pi_t = \left(\frac{P_t}{P_{t-12}} - 1\right) \times 100, \qquad \pi_{k,t} = \left(\frac{P_{k,t}}{P_{k,t-12}} - 1\right) \times 100.$$
 
-To incorporate high-frequency international commodity futures into a monthly econometric framework without relying on full-month hindsight, daily prices $P_{j,d}$ are converted into TWD ($P^{\text{TWD}}_{j,d} = P^{\text{USD}}_{j,d} \times \text{USD\_TWD}_d$) and aggregated over the first $J$ observations of month $t$:
+To incorporate high-frequency international commodity futures into a monthly econometric framework without relying on full-month hindsight, daily prices $P_{j,d}$ are converted into TWD ($P^{\text{TWD}}_{j,d} = P^{\text{USD}}_{j,d} \times \text{USD\_TWD}_d$) and aggregated over the available dates $S_{j,t}^{(J)}$ in the selected window of month $t$:
 
-$$\bar{P}_{j,t}^{(J)} = \frac{1}{J} \sum_{d=1}^{J} P^{\text{TWD}}_{j,t,d}, \qquad x_{j,t}^{(J)} = \left(\frac{\bar{P}_{j,t}^{(J)}}{\bar{P}_{j,t-12}^{(J)}} - 1\right) \times 100.$$
+$$\bar{P}_{j,t}^{(J)} = \frac{1}{|S_{j,t}^{(J)}|} \sum_{d\in S_{j,t}^{(J)}} P^{\text{TWD}}_{j,t,d}, \qquad x_{j,t}^{(J)} = \left(\frac{\bar{P}_{j,t}^{(J)}}{\bar{P}_{j,t-12}^{(J)}} - 1\right) \times 100.$$
 
 Two cutoff conventions are supported in code:
-- `working` (default): first $J$ non-missing trading-day observations in month $t$.
-- `calendar`: first $J$ calendar days in month $t$ (mean over available trading days within days $1 \dots J$).
+- `working`: first $J$ non-missing trading-day observations in month $t$.
+- `calendar` (default): first $J$ calendar days in month $t$ (mean over available trading days within days $1 \dots J$).
+
+If no quotes are available, the code uses the previous month’s last price, then forward-fills any remaining gaps. The archived daily panel spans January 2, 1991 through August 1, 2025. The first and last months are partial.
 
 ## 2. Econometric Models
 
 Six models are evaluated recursively using an expanding estimation window:
 
 1. **Random Walk (RW)**: $\hat{\pi}_t = \pi_{t-1}$.
-2. **AR($p$)**: BIC-selected autoregressive model with $p \in \{1, \dots, 6\}$.
+2. **AR($p$)**: BIC selection over subsets of lags 1 through 6, including the intercept-only specification.
 3. **ARMA($p, q$)**: State-space ARMA with $p \in \{1, \dots, 6\}, q \in \{0, 1\}$ selected by BIC.
 4. **ARMAX($p, q$)**: Aggregate ARMA augmented with contemporaneous ($h=0$) or 1-month lagged ($h=1$) commodity futures YoY changes $X_t^{(J)}$.
 5. **Disaggregated-ARMA**: Separate BIC-selected ARMA($p_k, q_k$) models estimated for each of the 7 CPI categories, linearly aggregated using fixed 2021 expenditure weights $w_k$:

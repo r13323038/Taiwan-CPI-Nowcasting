@@ -41,7 +41,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--cutoff-mode",
         choices=["working", "calendar"],
-        default="working",
+        default=None,
         help="Intra-month cutoff convention.",
     )
     parser.add_argument("--data-dir", type=Path, default=None, help="Override input data directory.")
@@ -59,7 +59,7 @@ def main() -> None:
     if args.mode == "demo":
         data_dir = args.data_dir or Path("data/sample/synthetic_data")
         if not (data_dir / "synthetic_cpi_levels.csv").exists():
-            from data.sample.generate_synthetic_data import generate_synthetic_dataset
+            from cpi_nowcasting.synthetic import generate_synthetic_dataset
 
             generate_synthetic_dataset(data_dir)
         out_dir = args.output_dir or Path("results/demo")
@@ -105,9 +105,10 @@ def main() -> None:
         fc_scenarios = list(sc_cfg["forecast_scenarios"])
 
     df_usd, df_twd = convert_usd_to_twd(daily_panel)
+    cutoff_mode = args.cutoff_mode or sc_cfg["information_cutoffs"]["default_mode"]
     cutoffs = sc_cfg["information_cutoffs"]["days"]
-    usd_yoy = apply_distributed_lags(calculate_yoy_scenarios(df_usd, cutoffs, mode=args.cutoff_mode))
-    twd_yoy = apply_distributed_lags(calculate_yoy_scenarios(df_twd, cutoffs, mode=args.cutoff_mode))
+    usd_yoy = apply_distributed_lags(calculate_yoy_scenarios(df_usd, cutoffs, mode=cutoff_mode))
+    twd_yoy = apply_distributed_lags(calculate_yoy_scenarios(df_twd, cutoffs, mode=cutoff_mode))
 
     spec_cfg = base_cfg["pairings"][args.spec]
     fc_df, nc_df = run_expanding_window_experiment(

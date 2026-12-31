@@ -19,3 +19,8 @@ data/processed/
 *.pickle
 *.parquet
 *.log
+
+# Generated local runs
+data/sample/synthetic_data/
+results/demo/
+results/tables/*_replication*.csv

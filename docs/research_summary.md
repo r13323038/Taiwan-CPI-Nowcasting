@@ -17,12 +17,14 @@ Official Consumer Price Index (CPI) releases in Taiwan are published with a lag 
 
 | Model | RMSE (pp) | Relative RMSE (vs. ARMA) | Relative RMSE (vs. RW) | Directional Accuracy | PT Test $p$-value |
 |---|---:|---:|---:|---:|---:|
-| RW | 0.487 | 1.063 | 1.000 | 48.3% | 0.962 |
+| RW | 0.487 | 1.063 | 1.000 | 48.3% | 1.000 |
 | AR | 0.482 | 1.051 | 0.989 | 56.7% | 0.179 |
 | ARMA | 0.459 | 1.000 | 0.941 | 53.3% | 0.485 |
 | ARMAX | 0.404 | 0.882 | 0.830 | 66.7% | 0.008 |
 | Disaggregated-ARMA | 0.354 | 0.772 | 0.726 | 66.7% | 0.009 |
 | **Disaggregated-ARMAX** | **0.336** | **0.732** | **0.689** | **71.7%** | **0.001** |
+
+The baseline uses available quotes in the first five calendar days. The archived market panel ends on August 1, 2025, so every August cutoff includes only that day. The exercise assumes prior-month CPI is available without checking individual release dates. PT tests directional independence within a model. It does not test the hit-rate difference between models. For the constant no-change RW prediction, 1.000 is a zero-variance placeholder.
 
 - **Total Gain**: Disaggregated-ARMAX reduces RMSE by **26.8%** relative to standard ARMA (0.336 vs. 0.459 percentage points).
 - **Decomposition of Gains**: Category disaggregation alone (Disaggregated-ARMA vs. ARMA) accounts for a **22.8%** RMSE reduction; adding commodity futures signals on top of the disaggregated structure (Disaggregated-ARMAX vs. Disaggregated-ARMA) yields an additional **5.1%** RMSE reduction (Clark–West HAC $p = 0.013$).

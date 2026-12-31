@@ -12,7 +12,7 @@ Official Consumer Price Index (CPI) statistics in Taiwan are released with a pub
 
 This repository provides a structured, reproducible econometric implementation of my master's thesis research on nowcasting Taiwan's headline CPI year-over-year (YoY) inflation rate ($h = 0$). The framework combines two elements:
 
-1. **High-frequency partial-month aggregation**: Daily USD-denominated commodity futures are converted into New Taiwan Dollars (TWD) and equal-weighted over the first $J$ days of month $t$ to construct partial-month YoY signals without full-month hindsight.
+1. **High-frequency partial-month aggregation**: Daily USD-denominated commodity futures are converted into New Taiwan Dollars (TWD) and equal-weighted over the first $J$ calendar days of month $t$ to construct partial-month YoY signals without full-month hindsight.
 2. **Category-level disaggregation**: Instead of forecasting headline CPI solely in aggregate, the 7 major Taiwan CPI categories are modeled separately—pairing commodity-sensitive categories with their relevant futures series—and aggregated using fixed 2021-base expenditure weights.
 
 ---
@@ -23,12 +23,14 @@ Under the baseline nowcasting specification (**TWD-denominated**, $J = 5$, $h = 
 
 | Model | Disaggregation | Commodity Futures | RMSE (pp) | Relative RMSE (vs. ARMA) | Relative RMSE (vs. RW) | Directional Accuracy | PT Test $p$-value |
 |---|:-:|:-:|---:|---:|---:|---:|---:|
-| Random Walk (RW) | No | No | 0.487 | 1.063 | 1.000 | 48.3% | 0.962 |
+| Random Walk (RW) | No | No | 0.487 | 1.063 | 1.000 | 48.3% | 1.000 |
 | AR | No | No | 0.482 | 1.051 | 0.989 | 56.7% | 0.179 |
 | ARMA | No | No | 0.459 | 1.000 | 0.941 | 53.3% | 0.485 |
 | ARMAX | No | Yes | 0.404 | 0.882 | 0.830 | 66.7% | 0.008 |
 | Disaggregated-ARMA | Yes | No | 0.354 | 0.772 | 0.726 | 66.7% | 0.009 |
 | **Disaggregated-ARMAX** | **Yes** | **Yes** | **0.336** | **0.732** | **0.689** | **71.7%** | **0.001** |
+
+The baseline uses available quotes in the first five calendar days. The archived market panel ends on August 1, 2025, so every August cutoff includes only that day. The exercise assumes prior-month CPI is available without checking individual release dates. PT tests directional independence within a model. It does not test the hit-rate difference between models. For the constant no-change RW prediction, 1.000 is a zero-variance placeholder.
 
 *Notes*:
 - **Total RMSE reduction**: Disaggregated-ARMAX reduces RMSE by **26.8%** relative to ARMA (`0.336` vs. `0.459` percentage points).
@@ -115,7 +117,7 @@ python scripts/evaluate_models.py \
 Place your licensed raw data under `data/raw/` following [data/data_dictionary.md](data/data_dictionary.md), then run:
 
 ```bash
-python scripts/run_experiment.py --mode replication --spec without_housing --cutoff-mode working --n-jobs -2
+python scripts/run_experiment.py --mode replication --spec without_housing --cutoff-mode calendar --n-jobs -2
 ```
 
 ### Run Automated Tests
@@ -153,7 +155,7 @@ Taiwan-CPI-Nowcasting/
 - **Pseudo-Real-Time Design**: Uses final revised DGBAS CPI series and fixed 2021 expenditure weights rather than historical real-time data vintages.
 - **Release Calendar Alignment**: At $J = 5$, the prior month's official CPI ($\pi_{t-1}$) may still be within days of release depending on the monthly publication schedule.
 - **Reduced-Form Interpretation**: Empirical improvements reflect predictive information content rather than causal pass-through elasticities; domestic institutional features (such as Taiwan's weekly fuel price stabilization mechanism) are discussed as institutional context rather than causally identified.
-- **Equal-Weighted Aggregation**: Daily prices within the first $J$ days are equal-weighted for interpretability; MIDAS weighting is not empirically compared in this study.
+- **Equal-Weighted Aggregation**: Daily prices within the first $J$ calendar days are equal-weighted for interpretability; MIDAS weighting is not empirically compared in this study.
 
 ---
 

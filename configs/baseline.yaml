@@ -3,8 +3,8 @@
 sample:
   cpi_start: "1992-01-01"
   cpi_end: "2025-08-01"
-  futures_start: "1991-01-01"
-  futures_end: "2025-09-01"
+  futures_start: "1991-01-02"
+  futures_end: "2025-08-01"  # Archived panel ends on August 1 (partial last month)
   evaluation_months: 60  # P = 60 (2020-09 to 2025-08); initial window R = 344
 
 models:

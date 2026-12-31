@@ -5,7 +5,7 @@ information_cutoffs:
   days: [5, 10, 15, 20, 25, null]
   # "working" = first J trading days (non-missing observations)
   # "calendar" = first J calendar days (including weekends/holidays)
-  default_mode: "working"
+  default_mode: "calendar"
 
 currencies:
   - "TWD"
