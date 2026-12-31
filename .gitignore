@@ -1,0 +1,21 @@
+# Python environments & caches
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Private / licensed raw and intermediate data (e.g., Bloomberg futures & FX)
+data/raw/
+data/private/
+data/processed/
+
+# Serialized models & logs
+*.pkl
+*.pickle
+*.parquet
+*.log

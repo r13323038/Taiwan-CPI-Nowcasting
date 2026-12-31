@@ -1,0 +1,59 @@
+# Baseline configuration for Taiwan CPI Nowcasting (Thesis Reference Specification)
+
+sample:
+  cpi_start: "1992-01-01"
+  cpi_end: "2025-08-01"
+  futures_start: "1991-01-01"
+  futures_end: "2025-09-01"
+  evaluation_months: 60  # P = 60 (2020-09 to 2025-08); initial window R = 344
+
+models:
+  max_lags: 6
+  q_range: [0, 1]
+  ic: "bic"
+  method: "statespace"
+  n_jobs: -2
+
+# 2021-base fixed CPI expenditure weights (7 major categories, sum = 1.0)
+cpi_weights:
+  Food: 0.26753
+  Clothing: 0.05525
+  Housing: 0.22771
+  Transportation_Communication: 0.14471
+  Health: 0.04737
+  Education_Entertainment: 0.13246
+  Miscellaneous: 0.12497
+
+# Default specification: without_housing (Food -> wheat, Transp. & Comm. -> Brent oil)
+pairings:
+  without_housing:
+    nowcast_exog_agg:
+      - "wheat_1990"
+      - "b_oil_1988"
+    nowcast_pairings:
+      Food: ["wheat_1990"]
+      Transportation_Communication: ["b_oil_1988"]
+    forecast_exog_agg:
+      - "wheat_1990_lag1"
+      - "b_oil_1988_lag1"
+    forecast_pairings:
+      Food: ["wheat_1990_lag1"]
+      Transportation_Communication: ["b_oil_1988_lag1"]
+
+  with_housing:
+    nowcast_exog_agg:
+      - "wheat_1990"
+      - "b_oil_1988"
+      - "gas_1990_lag1"
+    nowcast_pairings:
+      Food: ["wheat_1990"]
+      Transportation_Communication: ["b_oil_1988"]
+      Housing: ["gas_1990"]
+    forecast_exog_agg:
+      - "wheat_1990_lag1"
+      - "b_oil_1988_lag1"
+      - "gas_1990_lag1"
+    forecast_pairings:
+      Food: ["wheat_1990_lag1"]
+      Transportation_Communication: ["b_oil_1988_lag1"]
+      Housing: ["gas_1990_lag1"]

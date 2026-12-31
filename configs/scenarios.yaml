@@ -1,0 +1,23 @@
+# Information availability and currency scenarios
+
+information_cutoffs:
+  # Number of days in month t; null denotes full month
+  days: [5, 10, 15, 20, 25, null]
+  # "working" = first J trading days (non-missing observations)
+  # "calendar" = first J calendar days (including weekends/holidays)
+  default_mode: "working"
+
+currencies:
+  - "TWD"
+  - "USD"
+
+nowcast_scenarios:
+  - "TWD_first_5"
+  - "TWD_first_10"
+  - "TWD_first_15"
+  - "TWD_first_20"
+  - "TWD_first_25"
+  - "TWD_full_month"
+
+forecast_scenarios:
+  - "TWD_full_month"
