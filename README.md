@@ -170,6 +170,4 @@ Taiwan-CPI-Nowcasting/
 ## 10. Author
 
 **Yushun Lin**  
-Graduate Student in Economics  
-Economics master's student  
 GitHub: [https://github.com/r13323038](https://github.com/r13323038)
