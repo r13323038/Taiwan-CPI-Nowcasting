@@ -2,6 +2,10 @@
 
 **A Disaggregated Econometric Approach to Inflation Nowcasting**
 
+[![CI](https://github.com/r13323038/Taiwan-CPI-Nowcasting/actions/workflows/ci.yml/badge.svg)](https://github.com/r13323038/Taiwan-CPI-Nowcasting/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.9%20%7C%203.11-blue)
+[![Code license: MIT](https://img.shields.io/badge/Code-MIT-green)](LICENSE)
+
 [繁體中文版 README](README.zh-TW.md) | [Methodology](docs/methodology.md) | [Research Summary](docs/research_summary.md) | [Data Dictionary](data/data_dictionary.md)
 
 ---
@@ -30,13 +34,19 @@ Under the baseline nowcasting specification (**TWD-denominated**, $J = 5$, $h = 
 | Disaggregated-ARMA | Yes | No | 0.354 | 0.772 | 0.726 | 66.7% | 0.009 |
 | **Disaggregated-ARMAX** | **Yes** | **Yes** | **0.336** | **0.732** | **0.689** | **71.7%** | **0.001** |
 
-The baseline uses available quotes in the first five calendar days. The archived market panel ends on August 1, 2025, so every August cutoff includes only that day. The exercise assumes prior-month CPI is available without checking individual release dates. PT tests directional independence within a model. It does not test the hit-rate difference between models. For the constant no-change RW prediction, 1.000 is a zero-variance placeholder.
+### RMSE reductions by benchmark
 
-*Notes*:
-- **Total RMSE reduction**: Disaggregated-ARMAX reduces RMSE by **26.8%** relative to ARMA (`0.336` vs. `0.459` percentage points).
-- **Source of improvement**: Category disaggregation alone (Disaggregated-ARMA vs. ARMA) accounts for a **22.8%** RMSE reduction; adding commodity futures signals on top of the disaggregated structure (Disaggregated-ARMAX vs. Disaggregated-ARMA) provides an additional **5.1%** RMSE reduction (Clark–West HAC $p = 0.013$).
-- **Directional predictability**: The Pesaran–Timmermann (1992) test evaluates the null hypothesis that predicted and realized inflation directions are independent ($H_0$: independence). Disaggregated-ARMAX achieves 71.7% directional accuracy ($p = 0.001$).
-- **Scope**: Results are based on pseudo-real-time recursive evaluation using final revised CPI series and fixed 2021 weights (see [Limitations](#8-limitations)).
+| Model | Benchmark | RMSE reduction |
+|---|---|---:|
+| Disaggregated-ARMA | ARMA | 22.8% |
+| Disaggregated-ARMAX | Disaggregated-ARMA | 5.1% |
+| Disaggregated-ARMAX | ARMA | 26.8% |
+
+Each percentage uses the benchmark in its row as the denominator. Within the disaggregated models, adding futures prices reduced RMSE from 0.354 to 0.336 percentage points (one-sided Clark–West test with HAC standard errors, $p = 0.013$). [Full results](results/tables/summary_TWD_first_5_without_housing_60m.csv)
+
+Directional accuracy measures whether the model correctly predicts if inflation rose from the previous month. Disaggregated-ARMAX was correct in 43 of 60 months. The Pesaran–Timmermann test ($p = 0.001$) assesses independence between predicted and observed directions within a model. It does not test differences in accuracy between models. The RW forecast always predicts no change, so 1.000 is a placeholder for zero variance.
+
+The market data end on August 1, 2025. Every cutoff for that final month includes only one day. The evaluation uses revised CPI data and assumes prior-month CPI was available without checking individual release dates. See [Limitations](#8-limitations).
 
 ---
 
@@ -56,16 +66,16 @@ flowchart TD
 
 ## 4. Visual Results
 
-### Model Performance Comparison (TWD, $J = 5$, $h = 0$)
+### Figure 1: Model Performance Comparison (TWD, $J = 5$, $h = 0$)
 ![Model Comparison](results/figures/fig1_model_comparison.png)
 
-### Information Availability Across Intra-Month Cutoffs
-![Information Availability](results/figures/fig3_information_availability.png)
-
-### Directional Accuracy & Pesaran–Timmermann Test
+### Figure 2: Directional Accuracy & Pesaran–Timmermann Test
 ![Directional Accuracy](results/figures/fig2_directional_accuracy.png)
 
-### Actual vs. Nowcasted Headline CPI YoY Inflation (2020-09 to 2025-08)
+### Figure 3: Information Availability Across Intra-Month Cutoffs
+![Information Availability](results/figures/fig3_information_availability.png)
+
+### Figure 4: Actual vs. Nowcasted Headline CPI YoY Inflation (2020-09 to 2025-08)
 ![Actual vs Nowcast](results/figures/fig4_actual_vs_nowcast.png)
 
 ---
@@ -142,7 +152,7 @@ Taiwan-CPI-Nowcasting/
 │   └── research_summary.md  # Concise 1-2 page research overview
 ├── results/
 │   ├── tables/              # Verified aggregate evaluation tables (no raw data)
-│   └── figures/             # Publication-ready PNG & SVG figures
+│   └── figures/             # PNG and SVG figures
 ├── scripts/                 # CLI entry points (run, evaluate, plot)
 ├── src/cpi_nowcasting/      # Modular Python package
 └── tests/                   # Unit & synthetic end-to-end tests
@@ -153,8 +163,8 @@ Taiwan-CPI-Nowcasting/
 ## 8. Limitations
 
 - **Pseudo-Real-Time Design**: Uses final revised DGBAS CPI series and fixed 2021 expenditure weights rather than historical real-time data vintages.
-- **Release Calendar Alignment**: At $J = 5$, the prior month's official CPI ($\pi_{t-1}$) may still be within days of release depending on the monthly publication schedule.
-- **Reduced-Form Interpretation**: Empirical improvements reflect predictive information content rather than causal pass-through elasticities; domestic institutional features (such as Taiwan's weekly fuel price stabilization mechanism) are discussed as institutional context rather than causally identified.
+- **Release Calendar Alignment**: At $J = 5$, the prior month's official CPI ($\pi_{t-1}$) may not yet have been published.
+- **Reduced-Form Interpretation**: The comparisons measure predictive performance. They do not identify the causal effect of commodity prices on inflation.
 - **Equal-Weighted Aggregation**: Daily prices within the first $J$ calendar days are equal-weighted for interpretability; MIDAS weighting is not empirically compared in this study.
 
 ---
@@ -167,7 +177,8 @@ Taiwan-CPI-Nowcasting/
 
 ---
 
-## 10. Author
+## 10. Author and license
 
-**Yushun Lin**  
-GitHub: [https://github.com/r13323038](https://github.com/r13323038)
+**Yu-Shun (Ethan) Lin** · [GitHub](https://github.com/r13323038) · [LinkedIn](https://www.linkedin.com/in/r13323038/)
+
+The [MIT License](LICENSE) covers the original source code. It excludes the thesis, research reports and third-party data. Raw Bloomberg data are not distributed here.
